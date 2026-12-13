@@ -4,10 +4,9 @@ Thank you for your interest in contributing to `ngenic-hass-platform`! To keep m
 
 ## 1. Open an Issue First
 
-Every pull request must be linked to a GitHub issue.
+Every pull request must be linked to an open, maintainer-approved GitHub issue (labeled `approved`). Pull requests without a linked `approved` issue are closed automatically.
 
-- **New features, refactors, and behavioral changes**: Please open an issue first and **wait for maintainer approval** before spending time on a pull request. Unsolicited PRs for unapproved features or large refactors may be closed without review.
-- **Small bug fixes and documentation updates**: You do not need to wait for approval, but please still open (or reference) an issue describing the bug or gap so the context is tracked.
+- Please open an issue first and **wait for a maintainer to add the `approved` label** before spending time on a pull request.
 
 Link the issue in your PR description using `Fixes #123` or `Closes #123`.
 
