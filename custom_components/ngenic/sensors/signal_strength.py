@@ -7,7 +7,7 @@ from ngenicpy import AsyncNgenic
 from ngenicpy.models.node import Node, NodeStatus
 from ngenicpy.models.room import Room
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 
@@ -19,8 +19,8 @@ _LOGGER = logging.getLogger(__name__)
 class NgenicSignalStrengthSensor(NgenicSensor):
     """Representation of an Ngenic Signal Strength Sensor."""
 
-    device_class = SensorDeviceClass.SIGNAL_STRENGTH
     state_class = SensorStateClass.MEASUREMENT
+    _attr_icon = "mdi:wifi"
 
     def __init__(
         self,
@@ -43,6 +43,11 @@ class NgenicSignalStrengthSensor(NgenicSensor):
             "SIGNAL",
             device_info,
         )
+
+    @property
+    def name(self) -> str:
+        """Return the name of the sensor."""
+        return f"{self._name} Signal Strength".title()
 
     @property
     def native_unit_of_measurement(self):
