@@ -12,6 +12,6 @@
     "@sfalkman"
   ],
   "requirements": [
-    "ngenicpy==0.5.3"
+    "ngenicpy==0.6.0"
   ]
 }
