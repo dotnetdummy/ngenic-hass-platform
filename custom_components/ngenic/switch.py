@@ -70,6 +70,10 @@ class NgenicAwayModeSwitch(SwitchEntity):
 
     async def _toggle_away(self, active: bool) -> None:
         """Toggle away mode."""
+        if self._schedule is None:
+            self._schedule = await self._tune.async_setpoint_schedule(
+                SETPONT_SCHEDULE_NAME, True
+            )
         if active:
             self._schedule.activate_away()
         else:
