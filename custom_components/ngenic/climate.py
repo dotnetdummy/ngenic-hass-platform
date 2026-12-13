@@ -45,7 +45,7 @@ async def async_setup_entry(
         else:
             for room in tune["rooms"]:
                 if room["activeControl"] is True:
-                    control_room_uuids.extend(room["uuid"])
+                    control_room_uuids.append(room["uuid"])
 
         for control_room_uuid in control_room_uuids:
             # get the room whose sensor data and target temperature should be used as inputs to the Tune control system
