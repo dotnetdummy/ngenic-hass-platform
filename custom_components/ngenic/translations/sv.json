@@ -8,12 +8,30 @@
         "data": {
           "token": "API Token"
         }
+      },
+      "reconfigure": {
+        "title": "Omkonfigurera Ngenic Tune",
+        "description": "Uppdatera din Ngenic API token (en API token kan hittas här: https://developer.ngenic.se/)",
+        "data": {
+          "token": "API Token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Autentisera Ngenic Tune på nytt",
+        "description": "Din Ngenic API token är inte längre giltig. Ange en ny API token (en API token kan hittas här: https://developer.ngenic.se/)",
+        "data": {
+          "token": "API Token"
+        }
       }
     },
     "error": {
       "already_configured": "Tune är redan configurerad",
       "bad_token": "API token är felaktig",
       "no_tunes": "Hittade inga Tunes"
+    },
+    "abort": {
+      "reconfigure_successful": "Omkonfigureringen lyckades",
+      "reauth_successful": "Omautentiseringen lyckades"
     }
   }
 }

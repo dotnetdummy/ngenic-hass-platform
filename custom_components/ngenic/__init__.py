@@ -1,11 +1,14 @@
 """Support for Ngenic Tune."""
 
+import httpx
 from ngenicpy import AsyncNgenic
+from ngenicpy.exceptions import ClientException
 import voluptuous as vol
 
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import CONF_TOKEN, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 
 from .config_flow import configured_instances
@@ -66,7 +69,19 @@ async def async_setup(hass: HomeAssistant, config: dict):
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     """Init and configuration of the Ngenic component."""
 
-    hass.data[DOMAIN][DATA_CLIENT] = AsyncNgenic(token=config_entry.data[CONF_TOKEN])
+    ngenic = AsyncNgenic(token=config_entry.data[CONF_TOKEN])
+    try:
+        await ngenic.async_tunes()
+    except ClientException as err:
+        await ngenic.async_close()
+        if (
+            isinstance(err.__cause__, httpx.HTTPStatusError)
+            and err.__cause__.response.status_code == 401
+        ):
+            raise ConfigEntryAuthFailed("Invalid Ngenic API token") from err
+        raise ConfigEntryNotReady(f"Failed to connect to Ngenic API: {err}") from err
+
+    hass.data.setdefault(DOMAIN, {})[DATA_CLIENT] = ngenic
 
     # Register Ngenic services
     async_register_services(hass)

@@ -8,12 +8,30 @@
         "data": {
           "token": "API Token"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Ngenic Tune",
+        "description": "Update your Ngenic API token (an API token can be obtained here: https://developer.ngenic.se/)",
+        "data": {
+          "token": "API Token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Ngenic Tune",
+        "description": "Your Ngenic API token is no longer valid. Enter a new API token (an API token can be obtained here: https://developer.ngenic.se/)",
+        "data": {
+          "token": "API Token"
+        }
       }
     },
     "error": {
       "already_configured": "Tune is already configured",
       "bad_token": "API token was invalid",
       "no_tunes": "No Tunes was found"
+    },
+    "abort": {
+      "reconfigure_successful": "Reconfiguration was successful",
+      "reauth_successful": "Reauthentication was successful"
     }
   }
 }

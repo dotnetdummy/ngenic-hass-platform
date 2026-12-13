@@ -1,5 +1,6 @@
 """Config flow component for Ngenic integration."""
 
+from collections.abc import Mapping
 import logging
 from typing import Any
 
@@ -25,15 +26,31 @@ def configured_instances(hass: HomeAssistant) -> set:
     }
 
 
+async def _async_validate_token(token: str) -> tuple[str | None, str | None]:
+    """Validate an API token and return (tune_name, error)."""
+    try:
+        async with AsyncNgenic(token=token) as ngenic:
+            tune_name = None
+            for tune in await ngenic.async_tunes():
+                tune_name = tune["tuneName"]
+    except ClientException:
+        return None, "bad_token"
+
+    if tune_name is None:
+        return None, "no_tunes"
+
+    return tune_name, None
+
+
 @config_entries.HANDLERS.register(DOMAIN)
 class FlowHandler(config_entries.ConfigFlow):
     """Handle a config flow for Ngenic integration."""
 
     VERSION = 1
 
-    def _show_form(self, error: str | None = None):
+    def _show_form(self, step_id: str = "user", error: str | None = None):
         return self.async_show_form(
-            step_id="user",
+            step_id=step_id,
             data_schema=vol.Schema({vol.Required(CONF_TOKEN): str}),
             errors={"base": error} if error is not None else {},
         )
@@ -46,23 +63,68 @@ class FlowHandler(config_entries.ConfigFlow):
         """Handle the start of the config flow."""
 
         if user_input is not None:
-            try:
-                if user_input[CONF_TOKEN] in configured_instances(self.hass):
-                    return self._show_form("already_configured")
+            token = user_input[CONF_TOKEN]
+            if token in configured_instances(self.hass):
+                return self._show_form("user", "already_configured")
 
-                ngenic = AsyncNgenic(token=user_input[CONF_TOKEN])
+            tune_name, error = await _async_validate_token(token)
+            if error is not None:
+                return self._show_form("user", error)
 
-                tune_name = None
+            return self.async_create_entry(title=tune_name, data=user_input)
 
-                for tune in await ngenic.async_tunes():
-                    tune_name = tune["tuneName"]
+        return self._show_form("user")
 
-                if tune_name is None:
-                    return self._show_form("no_tunes")
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ):
+        """Handle reconfiguration of the API token."""
+        reconfigure_entry = self._get_reconfigure_entry()
 
-                return self.async_create_entry(title=tune_name, data=user_input)
+        if user_input is not None:
+            token = user_input[CONF_TOKEN]
+            if (
+                token != reconfigure_entry.data.get(CONF_TOKEN)
+                and token in configured_instances(self.hass)
+            ):
+                return self._show_form("reconfigure", "already_configured")
 
-            except ClientException:
-                return self._show_form("bad_token")
+            _, error = await _async_validate_token(token)
+            if error is not None:
+                return self._show_form("reconfigure", error)
 
-        return self._show_form()
+            return self.async_update_reload_and_abort(
+                reconfigure_entry,
+                data_updates={CONF_TOKEN: token},
+            )
+
+        return self._show_form("reconfigure")
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]):
+        """Handle reauthentication when the API token is rejected."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ):
+        """Confirm reauthentication with a new API token."""
+        reauth_entry = self._get_reauth_entry()
+
+        if user_input is not None:
+            token = user_input[CONF_TOKEN]
+            if (
+                token != reauth_entry.data.get(CONF_TOKEN)
+                and token in configured_instances(self.hass)
+            ):
+                return self._show_form("reauth_confirm", "already_configured")
+
+            _, error = await _async_validate_token(token)
+            if error is not None:
+                return self._show_form("reauth_confirm", error)
+
+            return self.async_update_reload_and_abort(
+                reauth_entry,
+                data_updates={CONF_TOKEN: token},
+            )
+
+        return self._show_form("reauth_confirm")
