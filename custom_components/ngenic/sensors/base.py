@@ -119,7 +119,7 @@ class SlimNgenicSensor(SensorEntity):
         """
         return None
 
-    async def async_update(self, first_load: bool = False) -> None:
+    async def async_update(self, event_time=None, *, first_load: bool = False) -> None:
         """Fetch new state data for the sensor.
 
         This is the only method that should fetch new data for Home Assistant.

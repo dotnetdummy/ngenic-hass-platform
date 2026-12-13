@@ -43,7 +43,6 @@ class NgenicCurrentSensor(NgenicSensor):
             timedelta(minutes=2),
             measurement_type,
             device_info,
-            True,
         )
 
     @property

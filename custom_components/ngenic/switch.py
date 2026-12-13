@@ -40,8 +40,8 @@ async def async_setup_entry(
         # Initial update (will not update hass state)
         await device.async_update(True)
 
-    # Add entities to hass (and trigger a state update)
-    async_add_entities(devices, update_before_add=True)
+    # Add entities to hass (initial state was already fetched above)
+    async_add_entities(devices)
 
 
 class NgenicAwayModeSwitch(SwitchEntity):

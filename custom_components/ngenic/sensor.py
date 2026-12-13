@@ -340,15 +340,16 @@ async def async_setup_entry(
     # Add entities to hass
     async_add_entities(devices)
 
+    delayed_index = 0
     for device in devices:
         if device.should_update_on_startup:
             # Update the device state at startup
-            await device.async_update()
+            await device.async_update(first_load=True)
             await asyncio.sleep(0.3)
         else:
-            # Otherwise wait 1 minute before updating the device state
-            # This is to ensure the Ngenic API not responds with "429 Too Many Requests" error
-            device.setup_delayed_update(timedelta(minutes=1))
+            # Stagger delayed updates starting at 1 minute to avoid 429 bursts
+            device.setup_delayed_update(timedelta(seconds=60 + delayed_index * 2))
+            delayed_index += 1
 
         # Setup update timer
         device.setup_updater()

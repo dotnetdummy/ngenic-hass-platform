@@ -65,7 +65,6 @@ class NgenicEnergySensor(NgenicSensor):
             timedelta(minutes=10),
             measurement_type,
             device_info,
-            True,
         )
 
     @property
