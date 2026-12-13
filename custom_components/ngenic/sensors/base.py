@@ -9,7 +9,8 @@ from ngenicpy.models.measurement import MeasurementType
 from ngenicpy.models.node import Node
 from ngenicpy.models.room import Room
 
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import RestoreSensor
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
@@ -23,7 +24,7 @@ class MeasurementMissingError(Exception):
     """Raised when the API has no measurement for the requested period."""
 
 
-class SlimNgenicSensor(SensorEntity):
+class SlimNgenicSensor(RestoreSensor):
     """Representation of a Slim Ngenic Sensor."""
 
     def __init__(
@@ -87,6 +88,24 @@ class SlimNgenicSensor(SensorEntity):
         )
         await self.async_update()
         self.async_write_ha_state()
+
+    async def async_added_to_hass(self) -> None:
+        """Restore last known sensor state on startup."""
+        await super().async_added_to_hass()
+        if self._state is not None or self._available:
+            return
+        last_state = await self.async_get_last_state()
+        if last_state is None or last_state.state in (
+            STATE_UNAVAILABLE,
+            STATE_UNKNOWN,
+        ):
+            return
+        if (
+            (last_data := await self.async_get_last_sensor_data()) is not None
+            and last_data.native_value is not None
+        ):
+            self._state = last_data.native_value
+            self._available = True
 
     async def async_will_remove_from_hass(self) -> None:
         """Remove updater when sensor is removed."""
