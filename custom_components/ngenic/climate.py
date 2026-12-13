@@ -112,6 +112,11 @@ class NgenicTune(ClimateEntity):
         return self._available
 
     @property
+    def should_poll(self) -> bool:
+        """An update is pushed when device is updated."""
+        return False
+
+    @property
     def unique_id(self):
         """Return a unique ID for this Tune."""
         return f"{self._node.uuid()}-climate"
@@ -163,12 +168,14 @@ class NgenicTune(ClimateEntity):
         self._room["targetTemperature"] = temperature
         await self._room.async_update()
         self._target_temperature = temperature
+        self.async_write_ha_state()
 
     async def async_update(self, event_time=None):
         """Fetch new state data from the sensor.
 
         This is the only method that should fetch new data for Home Assistant.
         """
+        was_available = self._available
         try:
             current = await self._node.async_measurement(MeasurementType.TEMPERATURE)
             target_room = await self._tune.async_room(self._room.uuid())
@@ -178,6 +185,8 @@ class NgenicTune(ClimateEntity):
             # Instead, make the sensor unavailable.
             _LOGGER.exception("Failed to update climate '%s'", self.unique_id)
             self._available = False
+            if was_available and self.hass:
+                self.schedule_update_ha_state()
             return
 
         try:
@@ -194,4 +203,9 @@ class NgenicTune(ClimateEntity):
                 self.unique_id,
             )
             self._available = False
+            if was_available and self.hass:
+                self.schedule_update_ha_state()
             return
+
+        if self.hass:
+            self.schedule_update_ha_state()
