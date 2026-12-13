@@ -138,6 +138,8 @@ class SlimNgenicSensor(SensorEntity):
             # Instead, make the sensor unavailable.
             _LOGGER.exception("Failed to update (sensor=%s)", self.unique_id)
             self._available = False
+            if was_available and self.hass:
+                self.schedule_update_ha_state()
             return
 
         if self._state != new_state or not was_available:
