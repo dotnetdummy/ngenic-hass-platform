@@ -12,7 +12,7 @@ from ngenicpy.models.room import Room
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 
 from . import get_measurement_value
 
@@ -40,6 +40,7 @@ class SlimNgenicSensor(SensorEntity):
         self._state = None
         self._available = False
         self._updater = None
+        self._startup_updater = None
         self._hass = hass
         self._ngenic = ngenic
         self._unique_id = unique_id
@@ -89,9 +90,18 @@ class SlimNgenicSensor(SensorEntity):
 
     async def async_will_remove_from_hass(self) -> None:
         """Remove updater when sensor is removed."""
+        if self._startup_updater:
+            self._startup_updater()
+            self._startup_updater = None
         if self._updater:
             self._updater()
             self._updater = None
+
+    def setup_delayed_update(self, delay: timedelta) -> None:
+        """Schedule a single delayed startup update."""
+        self._startup_updater = async_call_later(
+            self._hass, delay, self.async_update
+        )
 
     def setup_updater(self) -> None:
         """Configure a timer that will execute an update every update interval."""

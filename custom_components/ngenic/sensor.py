@@ -11,7 +11,6 @@ from ngenicpy.models.room import Room
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_call_later
 
 from .const import BRAND, DATA_CLIENT, DOMAIN
 from .sensors.away import (
@@ -349,11 +348,7 @@ async def async_setup_entry(
         else:
             # Otherwise wait 1 minute before updating the device state
             # This is to ensure the Ngenic API not responds with "429 Too Many Requests" error
-            async_call_later(
-                hass,
-                timedelta(minutes=1),
-                device.async_update,
-            )
+            device.setup_delayed_update(timedelta(minutes=1))
 
         # Setup update timer
         device.setup_updater()
