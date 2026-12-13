@@ -132,7 +132,10 @@ async def async_setup_entry(
                     )
                 )
 
-            if MeasurementType.CONTROL_VALUE in measurement_types:
+            if (
+                MeasurementType.CONTROL_VALUE in measurement_types
+                and node.get_type() == NodeType.CONTROLLER
+            ):
                 # append "control" so it doesn't collide with control temperature
                 # this will become "Ngenic controller control temperature"
                 node_name = f"{node_name} control"
