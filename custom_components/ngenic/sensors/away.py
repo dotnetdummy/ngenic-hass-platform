@@ -1,6 +1,6 @@
 """Ngenic Away Sensors."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 import logging
 from typing import Any
 
@@ -170,24 +170,30 @@ class NgenicSetpointSchedulesSensor(NgenicBaseAwaySensor):
             return None
 
         schedules = await self._tune.async_setpoint_schedules(not first_load)
+        now = datetime.now(UTC)
         serialized: list[dict[str, Any]] = []
         for schedule in schedules:
+            end_time = schedule.end_time()
+            if end_time is None or end_time <= now:
+                continue
             try:
                 schedule_uuid = schedule.uuid()
             except AttributeError:
                 schedule_uuid = None
             start_time = schedule.start_time()
-            end_time = schedule.end_time()
             serialized.append(
                 {
                     "uuid": schedule_uuid,
                     "name": schedule.name(),
                     "start_time": start_time.isoformat() if start_time else None,
-                    "end_time": end_time.isoformat() if end_time else None,
+                    "end_time": end_time.isoformat(),
                     "active": schedule.active(),
                     "auto_tune": schedule.auto_tune(),
                     "lowest_setpoint": schedule.lowest_setpoint(),
                 }
             )
+        schedules_changed = self._schedules != serialized
         self._schedules = serialized
+        if schedules_changed and self.hass:
+            self.schedule_update_ha_state()
         return len(serialized)

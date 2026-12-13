@@ -177,12 +177,17 @@ def async_register_services(hass: HomeAssistant):
             async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def get_setpoint_schedules(service) -> ServiceResponse:
-        """Return all setpoint schedules."""
+        """Return setpoint schedules (active and upcoming by default)."""
         tune_uuid: str | None = service.data.get("tune_uuid")
+        include_expired: bool = service.data.get("include_expired", False)
+        now = dt_util.utcnow()
         ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
         result: list[dict[str, Any]] = []
         for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
             for schedule in await tune.async_setpoint_schedules(True):
+                end_time = schedule.end_time()
+                if not include_expired and (end_time is None or end_time <= now):
+                    continue
                 result.append(_serialize_schedule(tune.uuid(), schedule))
         return {"schedules": result}
 
@@ -280,6 +285,7 @@ def async_register_services(hass: HomeAssistant):
             schema=vol.Schema(
                 {
                     vol.Optional("tune_uuid"): cv.string,
+                    vol.Optional("include_expired", default=False): cv.boolean,
                 }
             ),
             supports_response=SupportsResponse.ONLY,

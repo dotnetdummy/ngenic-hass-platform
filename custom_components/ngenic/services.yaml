@@ -119,10 +119,16 @@ delete_setpoint_schedule:
         text:
 get_setpoint_schedules:
   name: Get Setpoint Schedules
-  description: Retrieve all configured setpoint schedules on your Ngenic Tune.
+  description: Retrieve setpoint schedules on your Ngenic Tune (active and upcoming by default).
   fields:
     tune_uuid:
       name: Tune UUID
       description: Optional Tune UUID to filter to a specific Tune
       selector:
         text:
+    include_expired:
+      name: Include Expired
+      description: Include past/expired schedules returned by the Ngenic API
+      default: false
+      selector:
+        boolean:
