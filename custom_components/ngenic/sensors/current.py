@@ -52,7 +52,7 @@ class NgenicCurrentSensor(NgenicSensor):
         return f"{self._name} {self._measurement_type.name.replace('_', ' ')}".title()
 
     @property
-    def unit_of_measurement(self):
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return UnitOfElectricCurrent.AMPERE
 

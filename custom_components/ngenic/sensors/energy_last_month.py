@@ -66,7 +66,7 @@ class NgenicEnergyLastMonthSensor(NgenicSensor):
         )
 
     @property
-    def unit_of_measurement(self):
+    def native_unit_of_measurement(self):
         """Return the unit of measurement."""
         return UnitOfEnergy.KILO_WATT_HOUR
 

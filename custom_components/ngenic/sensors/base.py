@@ -64,7 +64,7 @@ class SlimNgenicSensor(SensorEntity):
         return self._available
 
     @property
-    def state(self) -> int | None:
+    def native_value(self) -> Any:
         """Return the state of the sensor."""
         return self._state
 

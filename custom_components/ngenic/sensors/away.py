@@ -109,16 +109,12 @@ class NgenicAwayScheduledFromSensor(NgenicBaseAwaySensor):
         super().__init__(hass, ngenic, update_interval, tune, "Away scheduled from")
 
     async def _async_fetch_measurement(self, first_load: bool = False):
-        val: str | None = None
         if isinstance(self._tune, Tune):
             schedule = await self._tune.async_setpoint_schedule(
                 SETPONT_SCHEDULE_NAME, not first_load
             )
-            try:
-                val = schedule.start_time().isoformat()
-            except:  # noqa: E722
-                val = None
-        return val
+            return schedule.start_time()
+        return None
 
 
 class NgenicAwayScheduledToSensor(NgenicBaseAwaySensor):
@@ -138,13 +134,9 @@ class NgenicAwayScheduledToSensor(NgenicBaseAwaySensor):
         super().__init__(hass, ngenic, update_interval, tune, "Away scheduled to")
 
     async def _async_fetch_measurement(self, first_load: bool = False):
-        val: str | None = None
         if isinstance(self._tune, Tune):
             schedule = await self._tune.async_setpoint_schedule(
                 SETPONT_SCHEDULE_NAME, not first_load
             )
-            try:
-                val = schedule.end_time().isoformat()
-            except:  # noqa: E722
-                val = None
-        return val
+            return schedule.end_time()
+        return None
