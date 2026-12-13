@@ -33,5 +33,17 @@
       "reconfigure_successful": "Omkonfigureringen lyckades",
       "reauth_successful": "Omautentiseringen lyckades"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Standardvärden för bortaläge",
+        "description": "Konfigurera standardvärden för Auto Tune och lägsta börvärde (°C) för bortaläge.",
+        "data": {
+          "auto_tune": "Auto Tune",
+          "lowest_setpoint": "Lägsta börvärde (°C)"
+        }
+      }
+    }
   }
 }

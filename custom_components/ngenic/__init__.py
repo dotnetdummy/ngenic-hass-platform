@@ -18,8 +18,11 @@ from .const import (
     DOMAIN,
     SERVICE_ACTIVATE_AWAY,
     SERVICE_DEACTIVATE_AWAY,
+    SERVICE_DELETE_SETPOINT_SCHEDULE,
+    SERVICE_GET_SETPOINT_SCHEDULES,
     SERVICE_SET_ACTIVE_CONTROL,
     SERVICE_SET_AWAY_SCHEDULE,
+    SERVICE_SET_SETPOINT_SCHEDULE,
 )
 from .services import async_register_services
 
@@ -106,6 +109,9 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry):
             SERVICE_SET_AWAY_SCHEDULE,
             SERVICE_ACTIVATE_AWAY,
             SERVICE_DEACTIVATE_AWAY,
+            SERVICE_SET_SETPOINT_SCHEDULE,
+            SERVICE_DELETE_SETPOINT_SCHEDULE,
+            SERVICE_GET_SETPOINT_SCHEDULES,
         ):
             hass.services.async_remove(DOMAIN, service)
 

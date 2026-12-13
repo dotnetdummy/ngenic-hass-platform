@@ -17,6 +17,7 @@ from .sensors.away import (
     NgenicAwayModeSensor,
     NgenicAwayScheduledFromSensor,
     NgenicAwayScheduledToSensor,
+    NgenicSetpointSchedulesSensor,
 )
 from .sensors.base import NgenicSensor
 from .sensors.battery import NgenicBatterySensor
@@ -60,6 +61,14 @@ async def async_setup_entry(
         )
         devices.append(
             NgenicAwayScheduledToSensor(
+                hass,
+                ngenic,
+                timedelta(minutes=5),
+                tune,
+            )
+        )
+        devices.append(
+            NgenicSetpointSchedulesSensor(
                 hass,
                 ngenic,
                 timedelta(minutes=5),

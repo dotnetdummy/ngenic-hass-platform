@@ -14,7 +14,7 @@ set_active_control:
         boolean:
 set_away_schedule:
   name: Set Away Schedule
-  description: Use this to set a schedule for when "away mode" will be activated. This uses the planning functionality with "auto tune" that will maximize your savings but never go below 12c.
+  description: Set a schedule for when "away mode" will be activated. Uses your configured Away defaults for Auto Tune and lowest setpoint unless overridden.
   fields:
     start_time:
       name: start_time
@@ -26,9 +26,103 @@ set_away_schedule:
       description: The end time for the schedule
       selector:
         datetime:
+    auto_tune:
+      name: Auto Tune
+      description: Enable Auto Tune for this schedule (overrides configured default)
+      selector:
+        boolean:
+    lowest_setpoint:
+      name: Lowest Setpoint
+      description: Lowest allowed indoor temperature in °C when Auto Tune is disabled (overrides configured default)
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          unit_of_measurement: "°C"
 activate_away:
   name: Activate Away
-  description: Use this to activate "away mode" directly. This will plan a schedule from now and 60 days forward, and uses "auto tune" that will maximize your savings but never go below 12c.
+  description: Activate "away mode" directly from now and 60 days forward. Uses your configured Away defaults for Auto Tune and lowest setpoint unless overridden.
+  fields:
+    auto_tune:
+      name: Auto Tune
+      description: Enable Auto Tune for this schedule (overrides configured default)
+      selector:
+        boolean:
+    lowest_setpoint:
+      name: Lowest Setpoint
+      description: Lowest allowed indoor temperature in °C when Auto Tune is disabled (overrides configured default)
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          unit_of_measurement: "°C"
 deactivate_away:
   name: Deactivate Away
   description: Use this to deactivate "away mode" directly, ignoring if the schedule is fulfilled or not.
+set_setpoint_schedule:
+  name: Set Setpoint Schedule
+  description: Create or update a named setpoint schedule on your Ngenic Tune.
+  fields:
+    name:
+      name: Schedule Name
+      description: Name of the setpoint schedule (existing schedules with the same name are updated)
+      required: true
+      selector:
+        text:
+    start_time:
+      name: Start Time
+      description: The start time for the schedule
+      required: true
+      selector:
+        datetime:
+    end_time:
+      name: End Time
+      description: The end time for the schedule
+      required: true
+      selector:
+        datetime:
+    auto_tune:
+      name: Auto Tune
+      description: Enable Auto Tune for this schedule (defaults to your configured option)
+      selector:
+        boolean:
+    lowest_setpoint:
+      name: Lowest Setpoint
+      description: Lowest allowed indoor temperature in °C (defaults to your configured option)
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          unit_of_measurement: "°C"
+    tune_uuid:
+      name: Tune UUID
+      description: Optional Tune UUID to target a specific Tune (defaults to all Tunes)
+      selector:
+        text:
+delete_setpoint_schedule:
+  name: Delete Setpoint Schedule
+  description: Delete a named setpoint schedule from your Ngenic Tune.
+  fields:
+    name:
+      name: Schedule Name
+      description: Name of the setpoint schedule to delete
+      required: true
+      selector:
+        text:
+    tune_uuid:
+      name: Tune UUID
+      description: Optional Tune UUID to target a specific Tune (defaults to all Tunes)
+      selector:
+        text:
+get_setpoint_schedules:
+  name: Get Setpoint Schedules
+  description: Retrieve all configured setpoint schedules on your Ngenic Tune.
+  fields:
+    tune_uuid:
+      name: Tune UUID
+      description: Optional Tune UUID to filter to a specific Tune
+      selector:
+        text:

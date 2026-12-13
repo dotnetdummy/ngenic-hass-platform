@@ -33,5 +33,17 @@
       "reconfigure_successful": "Reconfiguration was successful",
       "reauth_successful": "Reauthentication was successful"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ngenic Away Schedule Defaults",
+        "description": "Configure default Auto Tune and lowest setpoint temperature (°C) used for Away mode.",
+        "data": {
+          "auto_tune": "Auto Tune",
+          "lowest_setpoint": "Lowest setpoint (°C)"
+        }
+      }
+    }
   }
 }

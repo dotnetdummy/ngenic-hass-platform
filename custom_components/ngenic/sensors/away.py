@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 import logging
+from typing import Any
 
 from ngenicpy import AsyncNgenic
 from ngenicpy.models.tune import Tune
@@ -141,3 +142,52 @@ class NgenicAwayScheduledToSensor(NgenicBaseAwaySensor):
             )
             return schedule.end_time()
         return None
+
+
+class NgenicSetpointSchedulesSensor(NgenicBaseAwaySensor):
+    """Representation of all configured Ngenic Setpoint Schedules."""
+
+    _attr_icon = "mdi:calendar-clock"
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        ngenic: AsyncNgenic,
+        update_interval: timedelta,
+        tune: Tune,
+    ) -> None:
+        """Initialize the sensor."""
+        self._schedules: list[dict[str, Any]] = []
+        super().__init__(hass, ngenic, update_interval, tune, "Setpoint schedules")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return all configured setpoint schedules as attributes."""
+        return {"schedules": self._schedules}
+
+    async def _async_fetch_measurement(self, first_load: bool = False):
+        if not isinstance(self._tune, Tune):
+            return None
+
+        schedules = await self._tune.async_setpoint_schedules(not first_load)
+        serialized: list[dict[str, Any]] = []
+        for schedule in schedules:
+            try:
+                schedule_uuid = schedule.uuid()
+            except AttributeError:
+                schedule_uuid = None
+            start_time = schedule.start_time()
+            end_time = schedule.end_time()
+            serialized.append(
+                {
+                    "uuid": schedule_uuid,
+                    "name": schedule.name(),
+                    "start_time": start_time.isoformat() if start_time else None,
+                    "end_time": end_time.isoformat() if end_time else None,
+                    "active": schedule.active(),
+                    "auto_tune": schedule.auto_tune(),
+                    "lowest_setpoint": schedule.lowest_setpoint(),
+                }
+            )
+        self._schedules = serialized
+        return len(serialized)

@@ -12,7 +12,13 @@ from homeassistant import config_entries
 from homeassistant.const import CONF_TOKEN
 from homeassistant.core import HomeAssistant, callback
 
-from .const import DOMAIN
+from .const import (
+    CONF_AUTO_TUNE,
+    CONF_LOWEST_SETPOINT,
+    DEFAULT_AUTO_TUNE,
+    DEFAULT_LOWEST_SETPOINT,
+    DOMAIN,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -47,6 +53,14 @@ class FlowHandler(config_entries.ConfigFlow):
     """Handle a config flow for Ngenic integration."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> "OptionsFlowHandler":
+        """Return the options flow handler."""
+        return OptionsFlowHandler()
 
     def _show_form(self, step_id: str = "user", error: str | None = None):
         return self.async_show_form(
@@ -128,3 +142,31 @@ class FlowHandler(config_entries.ConfigFlow):
             )
 
         return self._show_form("reauth_confirm")
+
+
+class OptionsFlowHandler(config_entries.OptionsFlow):
+    """Handle options flow for Ngenic integration."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+        """Manage Ngenic away mode default options."""
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        current_auto_tune = self.config_entry.options.get(
+            CONF_AUTO_TUNE, DEFAULT_AUTO_TUNE
+        )
+        current_lowest_setpoint = self.config_entry.options.get(
+            CONF_LOWEST_SETPOINT, DEFAULT_LOWEST_SETPOINT
+        )
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_AUTO_TUNE, default=current_auto_tune): bool,
+                    vol.Required(
+                        CONF_LOWEST_SETPOINT, default=current_lowest_setpoint
+                    ): vol.All(vol.Coerce(float), vol.Range(min=5.0, max=30.0)),
+                }
+            ),
+        )

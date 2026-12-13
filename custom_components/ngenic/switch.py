@@ -19,7 +19,11 @@ from homeassistant.util import slugify
 
 from .const import (
     BRAND,
+    CONF_AUTO_TUNE,
+    CONF_LOWEST_SETPOINT,
     DATA_CLIENT,
+    DEFAULT_AUTO_TUNE,
+    DEFAULT_LOWEST_SETPOINT,
     DOMAIN,
     SETPONT_SCHEDULE_NAME,
     UPDATE_SCHEDULE_TOPIC,
@@ -29,12 +33,16 @@ _LOGGER = logging.getLogger(__package__)
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, _: ConfigEntry, async_add_entities: Callable[[list], None]
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    async_add_entities: Callable[[list], None],
 ) -> None:
     """Seting up Ngenic switches."""
 
     ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-    devices = [NgenicAwayModeSwitch(tune) for tune in await ngenic.async_tunes()]
+    devices = [
+        NgenicAwayModeSwitch(tune, config_entry) for tune in await ngenic.async_tunes()
+    ]
 
     for device in devices:
         # Initial update (will not update hass state)
@@ -47,7 +55,7 @@ async def async_setup_entry(
 class NgenicAwayModeSwitch(SwitchEntity):
     """Representation of a Ngenic away mode switch."""
 
-    def __init__(self, tune: Tune) -> None:
+    def __init__(self, tune: Tune, config_entry: ConfigEntry) -> None:
         """Initialize the switch."""
 
         device_info_name = f"Ngenic Tune {tune['tuneName']}"
@@ -65,6 +73,7 @@ class NgenicAwayModeSwitch(SwitchEntity):
             model="Tune",
         )
         self._tune = tune
+        self._config_entry = config_entry
         self._schedule: SetpointSchedule = None
         _LOGGER.debug("Init done for %s", self.unique_id)
 
@@ -75,7 +84,16 @@ class NgenicAwayModeSwitch(SwitchEntity):
                 SETPONT_SCHEDULE_NAME, True
             )
         if active:
-            self._schedule.activate_away()
+            auto_tune = self._config_entry.options.get(
+                CONF_AUTO_TUNE, DEFAULT_AUTO_TUNE
+            )
+            lowest_setpoint = self._config_entry.options.get(
+                CONF_LOWEST_SETPOINT, DEFAULT_LOWEST_SETPOINT
+            )
+            self._schedule.activate_away(
+                auto_tune=auto_tune,
+                lowest_setpoint=lowest_setpoint,
+            )
         else:
             self._schedule.deactivate_away()
         await self._schedule.async_update()
