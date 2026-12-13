@@ -1,0 +1,41 @@
+name: Feature request / Change proposal
+description: Suggest a new feature, enhancement, or refactor (required before opening a PR)
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose a new feature, enhancement, or behavioral change.
+        **Please wait for maintainer approval on this issue before opening a pull request.**
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem are you trying to solve, or what functionality is missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Describe how you envision this working in Home Assistant (entities, services, config options, etc.).
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Ngenic hardware
+      placeholder: e.g. Ngenic Tune, Ngenic Track
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contribution
+      options:
+        - label: I am willing to submit a pull request for this once the approach is approved.
+          required: false

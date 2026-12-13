@@ -1,0 +1,65 @@
+name: Bug report
+description: Report a bug or unexpected behavior in the Ngenic integration
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the details below so we can investigate.
+        **Remember to redact your Ngenic API token from any logs.**
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what is happening and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: How can this be reproduced?
+      placeholder: |
+        1. Configure the integration with ...
+        2. Restart Home Assistant / call service ...
+        3. Observe error in logs / entity state ...
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: e.g. 2026.3.1
+    validations:
+      required: true
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: Integration version
+      placeholder: e.g. 2.2.3
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Ngenic hardware
+      description: Which Ngenic devices do you have connected?
+      placeholder: e.g. Ngenic Tune, 2x room sensors, Ngenic Track (HAN)
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Home Assistant logs
+      description: |
+        Paste relevant error or debug logs (enable debug logging for `custom_components.ngenic` in `configuration.yaml`).
+        Remove any API tokens or personal identifiers.
+      render: text
+    validations:
+      required: false
