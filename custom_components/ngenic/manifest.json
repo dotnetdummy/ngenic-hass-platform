@@ -1,17 +1,17 @@
 {
   "domain": "ngenic",
   "name": "Ngenic Tune",
-  "version": "2.4.0",
-  "config_flow": true,
-  "iot_class": "cloud_polling",
-  "documentation": "https://github.com/dotnetdummy/ngenic-hass-platform",
-  "issue_tracker": "https://github.com/dotnetdummy/ngenic-hass-platform/issues",
-  "dependencies": [],
   "codeowners": [
     "@dotnetdummy",
     "@sfalkman"
   ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/dotnetdummy/ngenic-hass-platform",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dotnetdummy/ngenic-hass-platform/issues",
   "requirements": [
     "ngenicpy==0.6.0"
-  ]
+  ],
+  "version": "2.4.0"
 }
