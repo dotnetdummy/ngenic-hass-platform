@@ -1,24 +1,23 @@
 {
   "config": {
-    "title": "Ngenic Tune",
     "step": {
       "user": {
         "title": "Tune Konfiguration",
-        "description": "Fyll i information om din Ngenic Tune (en API token kan hittas här: https://developer.ngenic.se/)",
+        "description": "Fyll i information om din Ngenic Tune (en API token kan hittas här: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }
       },
       "reconfigure": {
         "title": "Omkonfigurera Ngenic Tune",
-        "description": "Uppdatera din Ngenic API token (en API token kan hittas här: https://developer.ngenic.se/)",
+        "description": "Uppdatera din Ngenic API token (en API token kan hittas här: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }
       },
       "reauth_confirm": {
         "title": "Autentisera Ngenic Tune på nytt",
-        "description": "Din Ngenic API token är inte längre giltig. Ange en ny API token (en API token kan hittas här: https://developer.ngenic.se/)",
+        "description": "Din Ngenic API token är inte längre giltig. Ange en ny API token (en API token kan hittas här: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }

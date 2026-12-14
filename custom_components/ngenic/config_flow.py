@@ -67,6 +67,9 @@ class FlowHandler(config_entries.ConfigFlow):
             step_id=step_id,
             data_schema=vol.Schema({vol.Required(CONF_TOKEN): str}),
             errors={"base": error} if error is not None else {},
+            description_placeholders={
+                "developer_portal_url": "https://developer.ngenic.se/"
+            },
         )
 
     async def async_step_import(self, import_config: dict[str, str]):

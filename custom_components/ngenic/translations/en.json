@@ -1,24 +1,23 @@
 {
   "config": {
-    "title": "Ngenic Tune",
     "step": {
       "user": {
         "title": "Tune Configuration",
-        "description": "Fill in your Ngenic Tune information (an API token can be obtained here: https://developer.ngenic.se/)",
+        "description": "Fill in your Ngenic Tune information (an API token can be obtained here: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }
       },
       "reconfigure": {
         "title": "Reconfigure Ngenic Tune",
-        "description": "Update your Ngenic API token (an API token can be obtained here: https://developer.ngenic.se/)",
+        "description": "Update your Ngenic API token (an API token can be obtained here: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }
       },
       "reauth_confirm": {
         "title": "Reauthenticate Ngenic Tune",
-        "description": "Your Ngenic API token is no longer valid. Enter a new API token (an API token can be obtained here: https://developer.ngenic.se/)",
+        "description": "Your Ngenic API token is no longer valid. Enter a new API token (an API token can be obtained here: {developer_portal_url})",
         "data": {
           "token": "API Token"
         }
