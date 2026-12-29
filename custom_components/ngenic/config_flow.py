@@ -11,6 +11,11 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_TOKEN
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .const import (
     CONF_AUTO_TUNE,
@@ -65,7 +70,13 @@ class FlowHandler(config_entries.ConfigFlow):
     def _show_form(self, step_id: str = "user", error: str | None = None):
         return self.async_show_form(
             step_id=step_id,
-            data_schema=vol.Schema({vol.Required(CONF_TOKEN): str}),
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_TOKEN): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                    )
+                }
+            ),
             errors={"base": error} if error is not None else {},
             description_placeholders={
                 "developer_portal_url": "https://developer.ngenic.se/"
