@@ -356,11 +356,10 @@ async def async_setup_entry(
         if device.should_update_on_startup:
             # Update the device state at startup
             await device.async_update(first_load=True)
+            device.setup_updater()
             await asyncio.sleep(0.3)
         else:
-            # Stagger delayed updates starting at 1 minute to avoid 429 bursts
+            # Stagger delayed updates starting at 1 minute to avoid 429 bursts;
+            # periodic updates start from the delayed run to preserve staggering
             device.setup_delayed_update(timedelta(seconds=60 + delayed_index * 2))
             delayed_index += 1
-
-        # Setup update timer
-        device.setup_updater()

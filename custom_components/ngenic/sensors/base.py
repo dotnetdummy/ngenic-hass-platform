@@ -42,6 +42,7 @@ class SlimNgenicSensor(RestoreSensor):
         self._available = False
         self._updater = None
         self._startup_updater = None
+        self._removed = False
         self._hass = hass
         self._ngenic = ngenic
         self._unique_id = unique_id
@@ -109,6 +110,7 @@ class SlimNgenicSensor(RestoreSensor):
 
     async def async_will_remove_from_hass(self) -> None:
         """Remove updater when sensor is removed."""
+        self._removed = True
         if self._startup_updater:
             self._startup_updater()
             self._startup_updater = None
@@ -117,9 +119,17 @@ class SlimNgenicSensor(RestoreSensor):
             self._updater = None
 
     def setup_delayed_update(self, delay: timedelta) -> None:
-        """Schedule a single delayed startup update."""
+        """Schedule a single delayed startup update, then start periodic updates."""
+
+        async def _async_delayed_update(event_time) -> None:
+            self._startup_updater = None
+            if self._removed:
+                return
+            self.setup_updater()
+            await self.async_update(event_time)
+
         self._startup_updater = async_call_later(
-            self._hass, delay, self.async_update
+            self._hass, delay, _async_delayed_update
         )
 
     def setup_updater(self) -> None:
