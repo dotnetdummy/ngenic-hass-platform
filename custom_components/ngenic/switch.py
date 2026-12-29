@@ -3,12 +3,10 @@
 from collections.abc import Callable
 import logging
 
-from ngenicpy import AsyncNgenic
 from ngenicpy.models.setpoint_schedule import SetpointSchedule
 from ngenicpy.models.tune import Tune
 
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import (
@@ -17,11 +15,11 @@ from homeassistant.helpers.dispatcher import (
 )
 from homeassistant.util import slugify
 
+from . import NgenicConfigEntry
 from .const import (
     BRAND,
     CONF_AUTO_TUNE,
     CONF_LOWEST_SETPOINT,
-    DATA_CLIENT,
     DEFAULT_AUTO_TUNE,
     DEFAULT_LOWEST_SETPOINT,
     DOMAIN,
@@ -34,12 +32,12 @@ _LOGGER = logging.getLogger(__package__)
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
+    config_entry: NgenicConfigEntry,
     async_add_entities: Callable[[list], None],
 ) -> None:
     """Seting up Ngenic switches."""
 
-    ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
+    ngenic = config_entry.runtime_data
     devices = [
         NgenicAwayModeSwitch(tune, config_entry) for tune in await ngenic.async_tunes()
     ]
@@ -55,7 +53,7 @@ async def async_setup_entry(
 class NgenicAwayModeSwitch(SwitchEntity):
     """Representation of a Ngenic away mode switch."""
 
-    def __init__(self, tune: Tune, config_entry: ConfigEntry) -> None:
+    def __init__(self, tune: Tune, config_entry: NgenicConfigEntry) -> None:
         """Initialize the switch."""
 
         device_info_name = f"Ngenic Tune {tune['tuneName']}"

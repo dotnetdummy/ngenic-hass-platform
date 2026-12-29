@@ -6,7 +6,13 @@ from typing import Any
 from ngenicpy import AsyncNgenic
 import voluptuous as vol
 
-from homeassistant.core import HomeAssistant, ServiceResponse, SupportsResponse
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.service import verify_domain_control
@@ -15,7 +21,6 @@ import homeassistant.util.dt as dt_util
 from .const import (
     CONF_AUTO_TUNE,
     CONF_LOWEST_SETPOINT,
-    DATA_CLIENT,
     DEFAULT_AUTO_TUNE,
     DEFAULT_LOWEST_SETPOINT,
     DOMAIN,
@@ -31,16 +36,12 @@ from .const import (
 )
 
 
-def _get_away_defaults(hass: HomeAssistant) -> tuple[bool, float]:
+def _get_away_defaults(entry: ConfigEntry) -> tuple[bool, float]:
     """Read default auto_tune and lowest_setpoint from config entry options."""
-    entries = hass.config_entries.async_entries(DOMAIN)
-    if entries:
-        options = entries[0].options
-        return (
-            options.get(CONF_AUTO_TUNE, DEFAULT_AUTO_TUNE),
-            options.get(CONF_LOWEST_SETPOINT, DEFAULT_LOWEST_SETPOINT),
-        )
-    return DEFAULT_AUTO_TUNE, DEFAULT_LOWEST_SETPOINT
+    return (
+        entry.options.get(CONF_AUTO_TUNE, DEFAULT_AUTO_TUNE),
+        entry.options.get(CONF_LOWEST_SETPOINT, DEFAULT_LOWEST_SETPOINT),
+    )
 
 
 def _filter_tunes(tunes: list, tune_uuid: str | None) -> list:
@@ -72,20 +73,23 @@ def _serialize_schedule(tune_uuid: str, schedule) -> dict[str, Any]:
     }
 
 
-def async_register_services(hass: HomeAssistant):
+@callback
+def async_register_services(hass: HomeAssistant) -> None:
     """Register services for Ngenic integration."""
 
     async def set_active_control(service) -> None:
         """Set active control."""
         room_uuid = service.data["room_uuid"]
         active = service.data.get("active", False)
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in await ngenic.async_tunes():
-            rooms = await tune.async_rooms()
-            for room in rooms:
-                if room.uuid() == room_uuid:
-                    room["activeControl"] = active
-                    await room.async_update()
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            ngenic: AsyncNgenic = entry.runtime_data
+            for tune in await ngenic.async_tunes():
+                rooms = await tune.async_rooms()
+                for room in rooms:
+                    if room.uuid() == room_uuid:
+                        room["activeControl"] = active
+                        await room.async_update()
+                        return
 
     async def set_away_schedule(service) -> None:
         """Set away schedule."""
@@ -93,53 +97,81 @@ def async_register_services(hass: HomeAssistant):
         end_time: datetime = service.data["end_time"]
         start_time_tz = start_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
         end_time_tz = end_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
-        default_auto_tune, default_lowest = _get_away_defaults(hass)
-        auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
-        lowest_setpoint = service.data.get(CONF_LOWEST_SETPOINT, default_lowest)
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in await ngenic.async_tunes():
-            schedule = await tune.async_setpoint_schedule(SETPONT_SCHEDULE_NAME)
-            schedule.set_schedule(
-                start_time_tz,
-                end_time_tz,
-                auto_tune=auto_tune,
-                lowest_setpoint=lowest_setpoint,
-            )
-            await schedule.async_update()
-            await tune.async_setpoint_schedule(
-                SETPONT_SCHEDULE_NAME, True
-            )  # revalidate cache
-            async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
+        updated = False
+        try:
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+                default_auto_tune, default_lowest = _get_away_defaults(entry)
+                auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
+                lowest_setpoint = service.data.get(
+                    CONF_LOWEST_SETPOINT, default_lowest
+                )
+                ngenic: AsyncNgenic = entry.runtime_data
+                for tune in await ngenic.async_tunes():
+                    schedule = await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME
+                    )
+                    schedule.set_schedule(
+                        start_time_tz,
+                        end_time_tz,
+                        auto_tune=auto_tune,
+                        lowest_setpoint=lowest_setpoint,
+                    )
+                    await schedule.async_update()
+                    await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME, True
+                    )  # revalidate cache
+                    updated = True
+        finally:
+            if updated:
+                async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def activate_away(service) -> None:
         """Activate away."""
-        default_auto_tune, default_lowest = _get_away_defaults(hass)
-        auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
-        lowest_setpoint = service.data.get(CONF_LOWEST_SETPOINT, default_lowest)
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in await ngenic.async_tunes():
-            schedule = await tune.async_setpoint_schedule(SETPONT_SCHEDULE_NAME)
-            schedule.activate_away(
-                auto_tune=auto_tune,
-                lowest_setpoint=lowest_setpoint,
-            )
-            await schedule.async_update()
-            await tune.async_setpoint_schedule(
-                SETPONT_SCHEDULE_NAME, True
-            )  # revalidate cache
-            async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
+        updated = False
+        try:
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+                default_auto_tune, default_lowest = _get_away_defaults(entry)
+                auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
+                lowest_setpoint = service.data.get(
+                    CONF_LOWEST_SETPOINT, default_lowest
+                )
+                ngenic: AsyncNgenic = entry.runtime_data
+                for tune in await ngenic.async_tunes():
+                    schedule = await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME
+                    )
+                    schedule.activate_away(
+                        auto_tune=auto_tune,
+                        lowest_setpoint=lowest_setpoint,
+                    )
+                    await schedule.async_update()
+                    await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME, True
+                    )  # revalidate cache
+                    updated = True
+        finally:
+            if updated:
+                async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def deactivate_away(service) -> None:
         """Deactivate away."""
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in await ngenic.async_tunes():
-            schedule = await tune.async_setpoint_schedule(SETPONT_SCHEDULE_NAME)
-            schedule.deactivate_away()
-            await schedule.async_update()
-            await tune.async_setpoint_schedule(
-                SETPONT_SCHEDULE_NAME, True
-            )  # revalidate cache
-            async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
+        updated = False
+        try:
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+                ngenic: AsyncNgenic = entry.runtime_data
+                for tune in await ngenic.async_tunes():
+                    schedule = await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME
+                    )
+                    schedule.deactivate_away()
+                    await schedule.async_update()
+                    await tune.async_setpoint_schedule(
+                        SETPONT_SCHEDULE_NAME, True
+                    )  # revalidate cache
+                    updated = True
+        finally:
+            if updated:
+                async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def set_setpoint_schedule(service) -> None:
         """Create or update a named setpoint schedule."""
@@ -148,47 +180,62 @@ def async_register_services(hass: HomeAssistant):
         end_time: datetime = service.data["end_time"]
         start_time_tz = start_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
         end_time_tz = end_time.replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
-        default_auto_tune, default_lowest = _get_away_defaults(hass)
-        auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
-        lowest_setpoint = service.data.get(CONF_LOWEST_SETPOINT, default_lowest)
         tune_uuid: str | None = service.data.get("tune_uuid")
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
-            schedule = await tune.async_setpoint_schedule(name, True)
-            schedule.set_schedule(
-                start_time_tz,
-                end_time_tz,
-                auto_tune=auto_tune,
-                lowest_setpoint=lowest_setpoint,
-            )
-            await schedule.async_update()
-            await tune.async_setpoint_schedules(True)
-            async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
+        updated = False
+        try:
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+                default_auto_tune, default_lowest = _get_away_defaults(entry)
+                auto_tune = service.data.get(CONF_AUTO_TUNE, default_auto_tune)
+                lowest_setpoint = service.data.get(
+                    CONF_LOWEST_SETPOINT, default_lowest
+                )
+                ngenic: AsyncNgenic = entry.runtime_data
+                for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
+                    schedule = await tune.async_setpoint_schedule(name, True)
+                    schedule.set_schedule(
+                        start_time_tz,
+                        end_time_tz,
+                        auto_tune=auto_tune,
+                        lowest_setpoint=lowest_setpoint,
+                    )
+                    await schedule.async_update()
+                    await tune.async_setpoint_schedules(True)
+                    updated = True
+        finally:
+            if updated:
+                async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def delete_setpoint_schedule(service) -> None:
         """Delete a named setpoint schedule."""
         name: str = service.data["name"]
         tune_uuid: str | None = service.data.get("tune_uuid")
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
-        for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
-            schedule = await tune.async_setpoint_schedule(name, True)
-            await schedule.async_delete()
-            await tune.async_setpoint_schedules(True)
-            async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
+        updated = False
+        try:
+            for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+                ngenic: AsyncNgenic = entry.runtime_data
+                for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
+                    schedule = await tune.async_setpoint_schedule(name, True)
+                    await schedule.async_delete()
+                    await tune.async_setpoint_schedules(True)
+                    updated = True
+        finally:
+            if updated:
+                async_dispatcher_send(hass, UPDATE_SCHEDULE_TOPIC)
 
     async def get_setpoint_schedules(service) -> ServiceResponse:
         """Return setpoint schedules (active and upcoming by default)."""
         tune_uuid: str | None = service.data.get("tune_uuid")
         include_expired: bool = service.data.get("include_expired", False)
         now = dt_util.utcnow()
-        ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
         result: list[dict[str, Any]] = []
-        for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
-            for schedule in await tune.async_setpoint_schedules(True):
-                end_time = schedule.end_time()
-                if not include_expired and (end_time is None or end_time <= now):
-                    continue
-                result.append(_serialize_schedule(tune.uuid(), schedule))
+        for entry in hass.config_entries.async_loaded_entries(DOMAIN):
+            ngenic: AsyncNgenic = entry.runtime_data
+            for tune in _filter_tunes(await ngenic.async_tunes(), tune_uuid):
+                for schedule in await tune.async_setpoint_schedules(True):
+                    end_time = schedule.end_time()
+                    if not include_expired and (end_time is None or end_time <= now):
+                        continue
+                    result.append(_serialize_schedule(tune.uuid(), schedule))
         return {"schedules": result}
 
     # Register services

@@ -3,7 +3,6 @@
 import asyncio
 from datetime import timedelta
 
-from ngenicpy import AsyncNgenic
 from ngenicpy.models.measurement import MeasurementType
 from ngenicpy.models.node import NodeType
 from ngenicpy.models.room import Room
@@ -12,7 +11,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import BRAND, DATA_CLIENT, DOMAIN
+from . import NgenicConfigEntry
+from .const import BRAND, DOMAIN
 from .sensors.away import (
     NgenicAwayModeSensor,
     NgenicAwayScheduledFromSensor,
@@ -33,11 +33,13 @@ from .sensors.voltage import NgenicVoltageSensor
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, _, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    config_entry: NgenicConfigEntry,
+    async_add_entities: AddEntitiesCallback,
 ):
     """Set up the sensor platform."""
 
-    ngenic: AsyncNgenic = hass.data[DOMAIN][DATA_CLIENT]
+    ngenic = config_entry.runtime_data
     devices: list[NgenicSensor] = []
 
     for tune in await ngenic.async_tunes():
