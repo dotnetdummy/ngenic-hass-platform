@@ -60,7 +60,7 @@ async def async_setup_entry(
             device = NgenicTune(hass, ngenic, tune, control_room, control_node)
 
             # Initial update
-            await device.async_update()
+            await device.async_update(first_load=True)
 
             # Setup update timer
             device.setup_updater()
@@ -168,12 +168,13 @@ class NgenicTune(ClimateEntity):
         if temperature is None:
             return
 
-        self._room["targetTemperature"] = temperature
-        await self._room.async_update()
+        room = await self._tune.async_room(self._room.uuid(), True)
+        room["targetTemperature"] = temperature
+        await room.async_update()
         self._target_temperature = temperature
         self.async_write_ha_state()
 
-    async def async_update(self, event_time=None):
+    async def async_update(self, event_time=None, *, first_load: bool = False):
         """Fetch new state data from the sensor.
 
         This is the only method that should fetch new data for Home Assistant.
@@ -181,7 +182,9 @@ class NgenicTune(ClimateEntity):
         was_available = self._available
         try:
             current = await self._node.async_measurement(MeasurementType.TEMPERATURE)
-            target_room = await self._tune.async_room(self._room.uuid())
+            target_room = await self._tune.async_room(
+                self._room.uuid(), not first_load
+            )
             self._available = True
         except Exception:
             # Don't throw an exception if a sensor fails to update.
