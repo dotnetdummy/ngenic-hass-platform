@@ -19,14 +19,8 @@ Make sure you have:
 [HACS (Home Assistant Community Store)](https://hacs.xyz/) makes installation and future updates easy.
 
 1. Open **HACS** in your Home Assistant sidebar.
-2. Click the **⋮** (three dots) menu in the top-right corner and select **Custom repositories**.
-3. Paste the repository URL:
-   ```text
-   https://github.com/dotnetdummy/ngenic-hass-platform
-   ```
-4. Set **Category** to **Integration** and click **Add**.
-5. Search for **Ngenic Tune** in HACS, open it, and click **Download**.
-6. **Restart Home Assistant** (`Settings → System → Restart`) so Home Assistant loads the new integration.
+2. Search for **Ngenic Tune**, open it, and click **Download**.
+3. **Restart Home Assistant** (`Settings → System → Restart`) so Home Assistant loads the new integration.
 
 ### Option B: Manual Installation
 

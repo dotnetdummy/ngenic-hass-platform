@@ -22,7 +22,7 @@ It connects through the free Ngenic Tune cloud API and automatically organizes y
 
 ## Quick Start
 
-1. **Install via HACS:** Open HACS → **⋮** → **Custom repositories** → add `https://github.com/dotnetdummy/ngenic-hass-platform` as an **Integration**, download **Ngenic Tune**, and restart Home Assistant.
+1. **Install via HACS:** Open **HACS**, search for **Ngenic Tune**, click **Download**, and restart Home Assistant.
 2. **Get an API Token:** Visit [developer.ngenic.se](https://developer.ngenic.se/), click **GET ACCESS TOKEN**, sign in, and click **GENERATE TOKEN**.
 3. **Add the Integration:** Go to **Settings → Devices & Services → + Add Integration**, search for **Ngenic Tune**, and paste your API token.
 
