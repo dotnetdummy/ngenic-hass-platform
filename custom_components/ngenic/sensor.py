@@ -2,9 +2,10 @@
 
 import asyncio
 from datetime import timedelta
+import logging
 
 from ngenicpy.models.measurement import MeasurementType
-from ngenicpy.models.node import NodeType
+from ngenicpy.models.node import DeviceType, NodeType
 from ngenicpy.models.room import Room
 
 from homeassistant.core import HomeAssistant
@@ -30,6 +31,8 @@ from .sensors.power import NgenicPowerSensor
 from .sensors.signal_strength import NgenicSignalStrengthSensor
 from .sensors.temperature import NgenicTemperatureSensor
 from .sensors.voltage import NgenicVoltageSensor
+
+_LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(
@@ -79,6 +82,15 @@ async def async_setup_entry(
         )
 
         for node in await tune.async_nodes():
+            if not node.has_connected():
+                _LOGGER.debug(
+                    "Skipping never-connected node %s (type=%s, device_type=%s)",
+                    node.uuid(),
+                    node.get_type().name,
+                    node.get_device_type().name,
+                )
+                continue
+
             node_name = f"Ngenic {node.get_type().name}".title()
             node_room: Room = None
             device_model = node.get_type().name.capitalize()
@@ -94,13 +106,24 @@ async def async_setup_entry(
 
             measurement_types = await node.async_measurement_types()
 
-            # if measurement_types contains ENERGY or POWER then the node_name should be Ngenic Track
+            # if measurement_types contains ENERGY or POWER then the node is a Track / energy meter
             if (
                 MeasurementType.ENERGY in measurement_types
                 or MeasurementType.POWER in measurement_types
             ):
-                node_name = "Ngenic Track"
-                device_model = "Track"
+                device_type = node.get_device_type()
+                if device_type == DeviceType.TRACK_EXTERNAL:
+                    node_name = "Ngenic Track (External)"
+                    device_model = "Track (External)"
+                elif device_type == DeviceType.TRACK_HAN:
+                    node_name = "Ngenic Track"
+                    device_model = "Track (HAN)"
+                elif device_type == DeviceType.TRACK_OPTICAL:
+                    node_name = "Ngenic Track"
+                    device_model = "Track (Optical)"
+                else:
+                    node_name = "Ngenic Track"
+                    device_model = "Track"
 
             device_info = DeviceInfo(
                 identifiers={(DOMAIN, node.uuid())},

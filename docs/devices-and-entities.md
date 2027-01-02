@@ -54,9 +54,9 @@ Created for the Ngenic Controller connected to your heating system.
 
 ---
 
-## Ngenic Track & Track HAN (Electricity & Solar)
+## Ngenic Track, Track HAN & External Meters (Electricity & Solar)
 
-Created if you have an **Ngenic Track** or **Ngenic Track HAN** connected to your electricity meter. Which sensors appear depends on what your electricity meter and Track model report.
+Created if you have an **Ngenic Track** (Optical), **Ngenic Track HAN**, or a supported cloud-connected external electricity meter (such as **Tibber Pulse**, shown as **Ngenic Track (External)**) linked to your Ngenic account. Which sensors appear depends on what your electricity meter and device report.
 
 ![Ngenic Track device page in Home Assistant](images/device-track.png)
 
