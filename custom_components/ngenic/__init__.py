@@ -5,11 +5,11 @@ from ngenicpy import AsyncNgenic
 from ngenicpy.exceptions import ClientException
 import voluptuous as vol
 
-from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
+from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry, ConfigEntryState
 from homeassistant.const import CONF_TOKEN, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 
 from .config_flow import configured_instances
 from .const import DATA_CONFIG, DOMAIN
@@ -91,4 +91,30 @@ async def async_unload_entry(
 
     return await hass.config_entries.async_unload_platforms(
         config_entry, NGENIC_PLATFORMS
+    )
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    config_entry: NgenicConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Allow removing a device that is no longer active in Ngenic."""
+    if config_entry.state is not ConfigEntryState.LOADED:
+        return True
+
+    ngenic = config_entry.runtime_data
+    active_identifiers: set[str] = set()
+    try:
+        for tune in await ngenic.async_tunes():
+            active_identifiers.add(f"tune_{tune.uuid()}")
+            for node in await tune.async_nodes():
+                if node.has_connected():
+                    active_identifiers.add(node.uuid())
+    except ClientException:
+        return False
+
+    return not any(
+        identifier[0] == DOMAIN and identifier[1] in active_identifiers
+        for identifier in device_entry.identifiers
     )
